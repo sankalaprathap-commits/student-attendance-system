@@ -1,0 +1,345 @@
+import { useEffect, useState } from "react";
+
+import {
+  getStudents
+} from "../services/studentService";
+
+import {
+  markAttendance
+} from "../services/attendanceService";
+
+import Sidebar from "../components/Sidebar";
+import Navbar from "../components/Navbar";
+
+import {
+  FaSearch,
+  FaClipboardCheck
+} from "react-icons/fa";
+
+function Attendance() {
+     const [students, setStudents] =
+  useState([]);
+    const [search, setSearch] =
+useState("");
+const [attendanceStatus,
+  setAttendanceStatus] =
+  useState({});
+
+const [presentCount,
+  setPresentCount] =
+  useState(0);
+
+const [absentCount,
+  setAbsentCount] =
+  useState(0);
+  const [selectedClass,
+setSelectedClass] =
+useState("Class 1");
+
+  useEffect(() => {
+
+    loadStudents();
+
+  }, []);
+
+  const loadStudents =
+  async () => {
+
+    try {
+
+      const res =
+      await getStudents();
+
+      setStudents(
+        res.data
+      );
+      const assignedClass =
+localStorage.getItem(
+ "assignedClass"
+);
+
+    } catch(error) {
+
+      console.log(error);
+
+    }
+
+  };
+
+  const saveAttendance =
+async (
+  studentId,
+  status
+) => {
+
+  if (
+    attendanceStatus[
+      studentId
+    ]
+  ) {
+
+    alert(
+      "Attendance already marked"
+    );
+
+    return;
+
+  }
+
+  try {
+
+    await markAttendance({
+
+      studentId,
+
+      date:
+      new Date(),
+
+      status
+
+    });
+
+    setAttendanceStatus(prev => ({
+
+      ...prev,
+
+      [studentId]:
+      status
+
+    }));
+
+    if (
+      status ===
+      "Present"
+    ) {
+
+      setPresentCount(
+        prev => prev + 1
+      );
+
+    } else {
+
+      setAbsentCount(
+        prev => prev + 1
+      );
+
+    }
+
+  } catch(error) {
+
+    console.log(error);
+
+    alert(
+      "Failed To Save Attendance"
+    );
+
+  }
+
+};
+
+  return (
+
+    <>
+      <Sidebar />
+
+      <div className="dashboard">
+
+        <Navbar />
+
+        <div className="dashboard-content">
+
+          <div className="attendance-header">
+
+            <h1>
+              Attendance Management
+            </h1>
+
+            <p>
+              Mark and manage
+              student attendance.
+            </p>
+
+          </div>
+
+          <div className="attendance-stats">
+
+  <div className="present-stat-card">
+
+    <h4>
+      Present Students
+    </h4>
+
+    <h1>
+      {presentCount}
+    </h1>
+
+  </div>
+
+  <div className="absent-stat-card">
+
+    <h4>
+      Absent Students
+    </h4>
+
+    <h1>
+      {absentCount}
+    </h1>
+
+  </div>
+
+</div>
+
+          <div className="search-card">
+
+            <FaSearch />
+
+            <input
+              type="text"
+              placeholder="Search Student..."
+              value={search}
+              onChange={(e)=>
+                setSearch(
+                  e.target.value
+                )
+              }
+            />
+            <input
+  type="text"
+  placeholder="Search Student..."
+  value={search}
+  onChange={(e) =>
+    setSearch(
+      e.target.value
+    )
+  }
+/>
+
+          </div>
+          <div className="class-selector">
+
+ {[
+
+  "Class 1",
+  "Class 2",
+  "Class 3",
+  "Class 4",
+  "Class 5",
+
+  "Class 6",
+  "Class 7",
+  "Class 8",
+  "Class 9",
+  "Class 10"
+
+ ].map(item=>(
+
+ <button
+
+  key={item}
+
+  className={
+   selectedClass===item
+   ? "class-btn active"
+   : "class-btn"
+  }
+
+  onClick={()=>{
+
+   setSelectedClass(
+    item
+   );
+
+  }}
+
+ >
+
+  {item}
+
+ </button>
+
+ ))}
+
+</div>
+
+          <div className="attendance-card">
+
+            <table className="custom-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    Student Name
+                  </th>
+
+                  <th>
+                    Roll Number
+                  </th>
+
+                  <th>
+                    Status
+                  </th>
+
+                  <th>
+                    Mark Attendance
+                  </th>
+
+                </tr>
+
+              </thead>
+
+          <tbody>
+
+{students
+
+.filter(student =>
+
+ student.className ===
+ selectedClass
+
+)
+
+.filter(student =>
+
+ student.name
+ .toLowerCase()
+ .includes(
+   search.toLowerCase()
+ )
+
+)
+
+.map(student => (
+
+<tr key={student._id}>
+
+<td>
+ {student.name}
+</td>
+
+<td>
+ {student.rollNumber}
+</td>
+
+</tr>
+
+))}
+
+</tbody>
+
+</table>
+
+</div>
+
+ </div>
+
+ </div>
+
+</>
+
+  );
+
+}
+
+export default Attendance;

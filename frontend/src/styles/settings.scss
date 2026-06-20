@@ -1,0 +1,137 @@
+.settings-container {
+
+  max-width: 900px;
+
+  margin: auto;
+
+}
+
+.settings-header {
+
+  margin-bottom: 25px;
+
+}
+
+.settings-header h1 {
+
+  font-size: 32px;
+
+  margin-bottom: 10px;
+
+}
+
+.settings-header p {
+
+  color: #64748b;
+
+}
+
+.settings-card {
+
+  background: white;
+
+  padding: 25px;
+
+  border-radius: 15px;
+
+  margin-bottom: 20px;
+
+  box-shadow:
+    0 4px 15px
+    rgba(0,0,0,.08);
+
+}
+
+.settings-card h3 {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 20px;
+
+}
+
+.settings-card input[type="text"],
+.settings-card input[type="email"],
+.settings-card input[type="password"] {
+
+  width: 100%;
+
+  padding: 12px;
+
+  margin-bottom: 15px;
+
+  border: 1px solid #ddd;
+
+  border-radius: 10px;
+
+}
+
+.setting-row {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 15px;
+
+}
+
+.save-btn {
+
+  background: #2563eb;
+
+  color: white;
+
+  border: none;
+
+  padding: 12px 20px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+}
+
+.save-btn:hover {
+
+  background: #1d4ed8;
+
+}
+
+.logout-btn {
+
+  background: #ef4444;
+
+  color: white;
+
+  border: none;
+
+  width: 100%;
+
+  padding: 14px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 10px;
+
+}
+
+.logout-btn:hover {
+
+  background: #dc2626;
+
+}
