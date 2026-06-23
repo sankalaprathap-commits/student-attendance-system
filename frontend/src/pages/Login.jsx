@@ -39,13 +39,14 @@ function Login() {
         res.data.name
       );
       localStorage.setItem(
- "assignedClass",
- res.data.assignedClass
-);
-      localStorage.setItem(
   "className",
   res.data.className
 );
+      localStorage.setItem(
+ "assignedClass",
+ res.data.assignedClass
+);
+      
 
 localStorage.setItem(
   "attendance",

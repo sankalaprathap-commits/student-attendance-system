@@ -8,13 +8,13 @@ function Profile() {
 
   const email =
     localStorage.getItem("email");
+    const className =
+localStorage.getItem("className");
 
   const role =
     localStorage.getItem("role");
 
-  const className =
-    localStorage.getItem("className");
-
+  
   const attendance =
     localStorage.getItem("attendance");
 

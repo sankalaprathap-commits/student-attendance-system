@@ -66,8 +66,7 @@ localStorage.getItem(
 
   };
 
-  const saveAttendance =
-async (
+  const saveAttendance = async (
   studentId,
   status
 ) => {
@@ -91,26 +90,24 @@ async (
     await markAttendance({
 
       studentId,
-
-      date:
-      new Date(),
-
+      date: new Date(),
       status
 
     });
 
-    setAttendanceStatus(prev => ({
+    setAttendanceStatus(
+      prev => ({
 
-      ...prev,
+        ...prev,
 
-      [studentId]:
-      status
+        [studentId]:
+        status
 
-    }));
+      })
+    );
 
     if (
-      status ===
-      "Present"
+      status === "Present"
     ) {
 
       setPresentCount(
@@ -289,24 +286,43 @@ async (
 
               </thead>
 
-          <tbody>
+      <tbody>
 
 {students
 
+.filter(student => {
+
+  const role =
+  localStorage.getItem("role");
+
+  const assignedClass =
+  localStorage.getItem(
+    "assignedClass"
+  );
+
+  if(role === "teacher"){
+
+    return (
+      student.className ===
+      assignedClass
+    );
+
+  }
+
+  return (
+    student.className ===
+    selectedClass
+  );
+
+})
+
 .filter(student =>
 
- student.className ===
- selectedClass
-
-)
-
-.filter(student =>
-
- student.name
- .toLowerCase()
- .includes(
-   search.toLowerCase()
- )
+  student.name
+  .toLowerCase()
+  .includes(
+    search.toLowerCase()
+  )
 
 )
 
@@ -314,13 +330,115 @@ async (
 
 <tr key={student._id}>
 
-<td>
- {student.name}
-</td>
+  <td>
+    {student.name}
+  </td>
 
-<td>
- {student.rollNumber}
-</td>
+  <td>
+    {student.rollNumber}
+  </td>
+
+  <td>
+
+    {attendanceStatus[
+      student._id
+    ] === "Present" && (
+
+      <span
+        className="
+        status-present"
+      >
+        ✅ Present
+      </span>
+
+    )}
+
+    {attendanceStatus[
+      student._id
+    ] === "Absent" && (
+
+      <span
+        className="
+        status-absent"
+      >
+        ❌ Absent
+      </span>
+
+    )}
+
+    {!attendanceStatus[
+      student._id
+    ] && (
+
+      <span
+        className="
+        status-pending"
+      >
+        ⏳ Pending
+      </span>
+
+    )}
+
+  </td>
+
+  <td>
+
+    <div
+      className="
+      attendance-actions"
+    >
+
+      <button
+
+        className="
+        present-btn"
+
+        disabled={
+          attendanceStatus[
+            student._id
+          ]
+        }
+
+        onClick={() =>
+          saveAttendance(
+            student._id,
+            "Present"
+          )
+        }
+
+      >
+
+        ✓
+
+      </button>
+
+      <button
+
+        className="
+        absent-btn"
+
+        disabled={
+          attendanceStatus[
+            student._id
+          ]
+        }
+
+        onClick={() =>
+          saveAttendance(
+            student._id,
+            "Absent"
+          )
+        }
+
+      >
+
+        ✕
+
+      </button>
+
+    </div>
+
+  </td>
 
 </tr>
 

@@ -133,11 +133,15 @@ exports.login = async (req, res) => {
       password
     } = req.body;
 
+    console.log("EMAIL:", email);
+
     const user =
       await User.findOne({
         email
       });
 
+    console.log("USER:", user);
+      
     if (!user) {
 
       return res.status(400).json({
@@ -147,10 +151,15 @@ exports.login = async (req, res) => {
     }
 
     const isMatch =
-      await bcrypt.compare(
-        password,
-        user.password
-      );
+  await bcrypt.compare(
+    password,
+    user.password
+  );
+
+console.log(
+  "PASSWORD MATCH:",
+  isMatch
+);
       
 
     if (!isMatch) {
@@ -203,8 +212,6 @@ const verificationLink =
   user.assignedClass,
 
       className: user.className,
-      
-
   attendance: user.attendance
 
 

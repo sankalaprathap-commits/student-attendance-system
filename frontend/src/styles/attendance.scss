@@ -402,3 +402,55 @@
   cursor: not-allowed;
 
 }
+.present-btn{
+  background:#16a34a;
+  color:#fff;
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  margin-right:5px;
+}
+
+.absent-btn{
+  background:#dc2626;
+  color:#fff;
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.present-btn:disabled,
+.absent-btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.status-present{
+  color:#16a34a;
+  font-weight:600;
+}
+
+.status-absent{
+  color:#dc2626;
+  font-weight:600;
+}
+
+.status-pending{
+  color:#f59e0b;
+  font-weight:600;
+}
+
+.class-btn{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.class-btn.active{
+  background:#2563eb;
+  color:#fff;
+}
