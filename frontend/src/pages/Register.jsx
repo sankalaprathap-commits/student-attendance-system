@@ -54,6 +54,11 @@ function Register() {
     <div className="modern-register">
 
       <div className="register-overlay">
+        <div className="window-header">
+    <span className="dot red"></span>
+    <span className="dot yellow"></span>
+    <span className="dot green"></span>
+</div>
 
         <div className="register-card">
 
