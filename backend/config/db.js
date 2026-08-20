@@ -1,19 +1,21 @@
 const mongoose = require("mongoose");
 
 const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000,
+      dbName: "student-attendance-system",
+    });
 
- try {
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    return conn;
+  } catch (error) {
+    console.error(`MongoDB Connection Error: ${error.message}`);
 
-   await mongoose.connect(process.env.MONGO_URI);
-
-   console.log("MongoDB Connected");
-
- } catch (error) {
-
-   console.log(error);
-
- }
-
+    // Fail fast so the developer knows the DB is unreachable,
+    // instead of silently keeping the server running with no DB.
+    process.exit(1);
+  }
 };
 
 module.exports = connectDB;

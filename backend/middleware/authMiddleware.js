@@ -1,48 +1,30 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
 
-const authMiddleware =
-(req,res,next)=>{
+const authMiddleware = (req, res, next) => {
+  try {
+    const token = req.header("Authorization");
 
- try{
+    if (!token) {
+      return res.status(401).json({
+        message: "No Token",
+      });
+    }
 
-  const token =
-  req.header("Authorization");
+    const actualToken = token.replace("Bearer ", "");
 
-  if(!token){
+    const decoded = jwt.verify(
+      actualToken,
+      process.env.JWT_SECRET
+    );
 
-   return res.status(401)
-   .json({
-    message:"No Token"
-   });
+    req.user = decoded;
 
+    next();
+  } catch (error) {
+    res.status(401).json({
+      message: "Unauthorized",
+    });
   }
-
-  const actualToken =
-  token.replace(
-   "Bearer ",
-   ""
-  );
-
-  const decoded =
-  jwt.verify(
-   actualToken,
-   process.env.JWT_SECRET
-  );
-
-  req.user = decoded;
-
-  next();
-
- }catch(error){
-
-  res.status(401).json({
-   message:"Unauthorized"
-  });
-  
-
- }
-
 };
 
-module.exports =
-authMiddleware;
+export default authMiddleware;

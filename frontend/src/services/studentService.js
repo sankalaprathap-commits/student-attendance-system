@@ -1,37 +1,23 @@
 import axios from "axios";
 
-const API =
-"http://localhost:5000/api/students";
+const API_URL = "/api/students";
 
-const getHeaders = () => ({
 
-  headers: {
+export const getStudents = () => {
+  return axios.get(API_URL);
+};
 
-    Authorization:
-      `Bearer ${localStorage.getItem("token")}`
 
-  }
+export const addStudent = (data) => {
+  return axios.post(API_URL, data);
+};
 
-});
 
-export const getStudents = () =>
-  axios.get(API, getHeaders());
+export const deleteStudent = (id) => {
+  return axios.delete(`${API_URL}/${id}`);
+};
 
-export const addStudent = (data) =>
-  axios.post(API, data, getHeaders());
 
-export const updateStudent = (
-  id,
-  data
-) =>
-  axios.put(
-    `${API}/${id}`,
-    data,
-    getHeaders()
-  );
-
-export const deleteStudent = (id) =>
-  axios.delete(
-    `${API}/${id}`,
-    getHeaders()
-  );
+export const updateStudent = (id, data) => {
+  return axios.put(`${API_URL}/${id}`, data);
+};

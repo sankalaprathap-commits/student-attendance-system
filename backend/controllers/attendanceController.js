@@ -1,6 +1,8 @@
-const Attendance = require("../models/Attendance");
+import Attendance from "../models/Attendance.js";
 
-exports.markAttendance = async (req, res) => {
+import Student from "../models/Student.js";
+
+export const markAttendance = async (req, res) => {
   try {
 
     console.log("BODY:", req.body);
@@ -16,7 +18,7 @@ exports.markAttendance = async (req, res) => {
     const attendance = await Attendance.create({
       studentId,
       date,
-      status
+      status,
     });
 
     res.status(201).json(attendance);
@@ -32,7 +34,7 @@ exports.markAttendance = async (req, res) => {
   }
 };
 
-exports.getAttendance = async (req, res) => {
+export const getAttendance = async (req, res) => {
   try {
 
     const attendance = await Attendance.find()
@@ -51,7 +53,7 @@ exports.getAttendance = async (req, res) => {
   }
 };
 
-exports.getStudentAttendance = async (req, res) => {
+export const getStudentAttendance = async (req, res) => {
   try {
 
     const attendance = await Attendance.find({
@@ -71,7 +73,7 @@ exports.getStudentAttendance = async (req, res) => {
   }
 };
 
-exports.deleteAttendance = async (req, res) => {
+export const deleteAttendance = async (req, res) => {
   try {
 
     await Attendance.findByIdAndDelete(
@@ -93,7 +95,7 @@ exports.deleteAttendance = async (req, res) => {
   }
 };
 
-exports.getAttendancePercentage = async (req, res) => {
+export const getAttendancePercentage = async (req, res) => {
   try {
 
     const studentId = req.params.studentId;
@@ -128,58 +130,16 @@ exports.getAttendancePercentage = async (req, res) => {
 
   }
 };
-exports.classReport =
-async (req,res)=>{
-
- try{
-
-  const className =
-  req.params.className;
-
-  const students =
-  await Student.find({
-
-   className
-
-  });
-
-  res.json(
-   students
-  );
-
- }catch(error){
-
-  res.status(500).json({
-   message:error.message
-  });
-
- }
-
-};
-const Student =
-require("../models/Student");
-
-exports.classReport =
-async (req,res)=>{
-
-  try{
-
-    const students =
-    await Student.find({
-
-      className:
-      req.params.className
-
+export const classReport = async (req, res) => {
+  try {
+    const students = await Student.find({
+      className: req.params.className,
     });
 
     res.json(students);
-
-  }catch(error){
-
+  } catch (error) {
     res.status(500).json({
-      message:error.message
+      message: error.message,
     });
-
   }
-
 };

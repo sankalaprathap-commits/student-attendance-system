@@ -1,23 +1,11 @@
-const roleMiddleware =
-(...roles) =>
-(req,res,next)=>{
+const roleMiddleware = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return res.status(403).json({
+      message: "Access Denied: Insufficient permissions",
+    });
+  }
 
- if(
-  !roles.includes(
-   req.user.role
-  )
- ){
-
-  return res.status(403)
-  .json({
-   message:"Access Denied"
-  });
-
- }
-
- next();
-
+  next();
 };
 
-module.exports =
-roleMiddleware;
+export default roleMiddleware;

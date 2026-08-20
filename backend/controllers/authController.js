@@ -17,20 +17,30 @@ exports.register = async (req, res) => {
       name,
       email,
       password,
-      
+
       role,
        className
     } = req.body;
 
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Please provide name, email and password"
+      });
+    }
+
+    // Normalize email to lowercase to prevent case-sensitive duplicates
+    const normalizedEmail = String(email).trim().toLowerCase();
+
     const existingUser =
       await User.findOne({
-        email
+        email: normalizedEmail
       });
 
     if (existingUser) {
 
       return res.status(400).json({
-        message: "User already exists"
+        message: "An account with this email already exists. Please try logging in."
       });
 
     }
@@ -49,7 +59,7 @@ exports.register = async (req, res) => {
       await User.create({
 
         name,
-        email,
+        email: normalizedEmail,
         password: hashedPassword,
         role,
          className,
@@ -59,20 +69,21 @@ exports.register = async (req, res) => {
 
       });
 
-    // Send Welcome Email
+    // Send Welcome Email (non-blocking - a mail failure should NOT
+    // stop registration or fail the request)
+    try {
+      await transporter.sendMail({
 
-    await transporter.sendMail({
+        from:
+          process.env.EMAIL_USER,
 
-      from:
-        process.env.EMAIL_USER,
+        to:
+          normalizedEmail,
 
-      to:
-        email,
+        subject:
+          "Welcome To Student Attendance System",
 
-      subject:
-        "Welcome To Student Attendance System",
-
-      html: `
+        html: `
 
         <h2>
           Welcome ${name}
@@ -92,25 +103,41 @@ exports.register = async (req, res) => {
 
       `
 
-    });
+      });
+    } catch (mailError) {
+      // Log the mail error but do not fail registration
+      console.error("Welcome email failed to send:", mailError.message);
+    }
 
     res.status(201).json({
 
       message:
         "User Registered Successfully",
 
-      user
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
 
     });
 
   } catch (error) {
 
-    console.log(error);
+    console.error(error);
+
+    // Handle MongoDB duplicate key error (e.g. race condition on unique email)
+    if (error.code === 11000) {
+      return res.status(400).json({
+        message: "An account with this email already exists. Please try logging in."
+      });
+    }
 
     res.status(500).json({
 
       message:
-        error.message
+        "Registration failed. Please try again later."
 
     });
 
@@ -133,19 +160,26 @@ exports.login = async (req, res) => {
       password
     } = req.body;
 
-    console.log("EMAIL:", email);
+    if (!email || !password) {
+
+      return res.status(400).json({
+        message: "Please provide email and password"
+      });
+
+    }
+
+// Normalize email to lowercase for consistent matching
+    const normalizedEmail = String(email).trim().toLowerCase();
 
     const user =
       await User.findOne({
-        email
+        email: normalizedEmail
       });
 
-    console.log("USER:", user);
-      
     if (!user) {
 
       return res.status(400).json({
-        message: "User not found"
+        message: "Invalid email or password"
       });
 
     }
@@ -202,12 +236,13 @@ const verificationLink =
 
 `http://localhost:5173/verify-account/${verificationToken}`;
 
-    res.json({
+res.json({
 
       token,
       id: user._id,
       role: user.role,
       name: user.name,
+      email: user.email,
        assignedClass:
   user.assignedClass,
 

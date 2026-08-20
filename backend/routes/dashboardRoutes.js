@@ -1,11 +1,8 @@
-const express = require("express");
+import express from "express";
+import { getDashboardStats } from "../controllers/dashboardController.js";
 
 const router = express.Router();
 
-const {
-  getDashboardStats
-} = require("../controllers/dashboardController");
-
 router.get("/", getDashboardStats);
 
-module.exports = router;
+export default router;

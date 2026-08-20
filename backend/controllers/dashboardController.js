@@ -1,47 +1,40 @@
-const Student = require("../models/Student");
-const Attendance = require("../models/Attendance");
+import Student from "../models/Student.js";
+import Attendance from "../models/Attendance.js";
 
-exports.getDashboardStats = async (req, res) => {
+export const getDashboardStats = async (req, res) => {
   try {
-
-    const totalStudents =
-      await Student.countDocuments();
+    const totalStudents = await Student.countDocuments();
 
     const today = new Date();
-    today.setHours(0,0,0,0);
+    today.setHours(0, 0, 0, 0);
 
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
 
-    const presentToday =
-      await Attendance.countDocuments({
-        date: {
-          $gte: today,
-          $lt: tomorrow
-        },
-        status: "Present"
-      });
+    const presentToday = await Attendance.countDocuments({
+      date: {
+        $gte: today,
+        $lt: tomorrow,
+      },
+      status: "Present",
+    });
 
-    const absentToday =
-      await Attendance.countDocuments({
-        date: {
-          $gte: today,
-          $lt: tomorrow
-        },
-        status: "Absent"
-      });
+    const absentToday = await Attendance.countDocuments({
+      date: {
+        $gte: today,
+        $lt: tomorrow,
+      },
+      status: "Absent",
+    });
 
     res.json({
       totalStudents,
       presentToday,
-      absentToday
+      absentToday,
     });
-
   } catch (error) {
-
     res.status(500).json({
-      message: error.message
+      message: error.message,
     });
-
   }
 };

@@ -1,10 +1,16 @@
-import api from "./api";
+import axios from "axios";
 
-export const loginUser = (data) =>
-  api.post("/auth/login", data);
-export const registerUser =
-(data)=>
- api.post(
-  "/auth/register",
-  data
- );
+const API = axios.create({
+  baseURL: "/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+export const loginUser = (userData) => {
+  return API.post("/auth/login", userData);
+};
+
+export const registerUser = (userData) => {
+  return API.post("/auth/register", userData);
+};

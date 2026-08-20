@@ -1,46 +1,52 @@
-const dns = require("node:dns");
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
 
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
-dns.setDefaultResultOrder("ipv4first");
-require("dotenv").config();
+import authRoutes from "./routes/authRoutes.js";
+import studentRoutes from "./routes/studentRoutes.js";
+import attendanceRoutes from "./routes/attendanceRoutes.js";
 
-const express = require("express");
-const cors = require("cors");
-
-const connectDB = require("./config/db");
-
-connectDB();
+dotenv.config();
 
 const app = express();
+const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+// Middleware
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/students", require("./routes/studentRoutes"));
-app.use("/api/attendance", require("./routes/attendanceRoutes"));
-app.use(
-  "/api/dashboard",
-  require("./routes/dashboardRoutes")
-);
-app.use(
- "/api/teachers",
- require("./routes/teacherRoutes")
-);
-
-app.listen(process.env.PORT, () => {
-  console.log("Server Running");
+// Test route
+app.get("/", (req, res) => {
+  res.json({
+    message: "Student Attendance API is running",
+  });
 });
-app.use(
-  "/api/password",
-  require("./routes/passwordRoutes")
-);
-app.use(
 
- "/api/password",
+// Auth routes
+app.use("/api/auth", authRoutes);
+app.use("/api/students", studentRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
- require(
-  "./routes/passwordRoutes"
- )
+// MongoDB + Server
+const startServer = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
 
-);
+    console.log("MongoDB Connected: 127.0.0.1");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("MongoDB connection error:", error.message);
+  }
+};
+
+startServer();

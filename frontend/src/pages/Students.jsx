@@ -1,511 +1,729 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  FaSearch,
+  FaUserGraduate,
+  FaTrash,
+  FaPlus,
+  FaUsers,
+  FaChevronDown,
+  FaTimes,
+} from "react-icons/fa";
 
 import {
   getStudents,
   addStudent,
   deleteStudent,
-  updateStudent
 } from "../services/studentService";
 
-import Sidebar from "../components/Sidebar";
-import Navbar from "../components/Navbar";
-
-import {
-  FaUserGraduate,
-  FaSearch,
-  FaEdit,
-  FaTrash
-} from "react-icons/fa";
+import "./students.scss";
 
 function Students() {
-
   const [students, setStudents] = useState([]);
-  const [editId, setEditId] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+
+  const [saving, setSaving] = useState(false);
+
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
 
-  const [form, setForm] = useState({
+  const [showForm, setShowForm] = useState(false);
+
+  const [formData, setFormData] = useState({
     name: "",
+    rollNo: "",
     email: "",
-    rollNumber: "",
-    course: "",
-    semester: "",
-    className: ""
+    branch: "CSE",
+    section: "Windows",
+    semester: "1",
   });
 
+  /* =================================
+     PAGE LOAD
+  ================================= */
+
   useEffect(() => {
-    loadStudents();
-  }, []);
+    let ignore = false;
 
-  const loadStudents = async () => {
+    getStudents()
+      .then((response) => {
+        if (!ignore) {
+          setStudents(response.data);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
 
-    try {
-
-      const res =
-      await getStudents();
-
-      setStudents(res.data);
-
-    } catch(error) {
-
-      console.log(error);
-
-    }
-
-  };
-
-  const saveStudent = async () => {
-
-    try {
-
-      if(editId){
-
-        await updateStudent(
-          editId,
-          form
-        );
-
-        setEditId(null);
-
-      } else {
-
-        await addStudent(form);
-
-      }
-
-      setForm({
-
-        name: "",
-        email: "",
-        rollNumber: "",
-        course: "",
-        semester: "",
-        className:""
-        
-
+        if (!ignore) {
+          setError(
+            "Unable to load students. Check backend server."
+          );
+        }
+      })
+      .finally(() => {
+        if (!ignore) {
+          setLoading(false);
+        }
       });
 
-      loadStudents();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
-    } catch(error){
+  /* =================================
+     FORM CHANGE
+  ================================= */
 
-      console.log(error);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  /* =================================
+     ADD STUDENT
+  ================================= */
+
+  const handleAddStudent = async (e) => {
+    e.preventDefault();
+
+    setError("");
+
+    if (
+      !formData.name.trim() ||
+      !formData.rollNo.trim() ||
+      !formData.email.trim()
+    ) {
+      setError("Please fill all student details.");
+      return;
     }
 
+    try {
+      setSaving(true);
+
+      const response = await addStudent(formData);
+
+      /*
+        IMPORTANT:
+        Backend nundi vachina student
+        immediate ga UI lo add chestunnam.
+      */
+
+      setStudents((prev) => [
+        response.data.student,
+        ...prev,
+      ]);
+
+      /* Clear form */
+
+      setFormData({
+        name: "",
+        rollNo: "",
+        email: "",
+        branch: "CSE",
+        section: "Windows",
+        semester: "1",
+      });
+
+      setShowForm(false);
+    } catch (err) {
+      console.error(err);
+
+      setError(
+        err.response?.data?.message ||
+          "Failed to add student."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const removeStudent =
-  async(id)=>{
+  /* =================================
+     DELETE STUDENT
+  ================================= */
 
-    if(
-      !window.confirm(
-        "Delete Student?"
-      )
-    ) return;
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this student?"
+    );
 
-    await deleteStudent(id);
+    if (!confirmDelete) return;
 
-    loadStudents();
+    try {
+      await deleteStudent(id);
 
+      setStudents((prev) =>
+        prev.filter((student) => student._id !== id)
+      );
+    } catch (err) {
+      console.error(err);
+
+      setError("Failed to delete student.");
+    }
   };
+
+  /* =================================
+     SEARCH
+  ================================= */
+
+  const filteredStudents = useMemo(() => {
+    return students.filter((student) => {
+      const text = `
+        ${student.name}
+        ${student.rollNo}
+        ${student.email}
+        ${student.branch}
+        ${student.section}
+        ${student.semester}
+      `.toLowerCase();
+
+      return text.includes(search.toLowerCase());
+    });
+  }, [students, search]);
 
   return (
+    <div className="students-page">
 
-    <>
-      <Sidebar />
+      {/* =================================
+          HEADER
+      ================================= */}
 
-      <div className="dashboard">
+      <div className="student-header">
 
-        <Navbar />
+        <div className="header-title">
 
-        <div className="dashboard-content">
-
-          <div className="page-header">
-
-            <h1>
-              Students Management
-            </h1>
-
-            <p>
-              Manage student records,
-              courses and semesters.
-            </p>
-
+          <div className="header-icon">
+            <FaUserGraduate />
           </div>
 
-          {/* Statistics */}
+          <div>
+            <h1>Student Management</h1>
 
-          <div className="stats-grid">
+            <p>
+              Manage students, branches, sections
+              and semesters
+            </p>
+          </div>
 
-            <div className="stat-card">
+        </div>
 
-              <FaUserGraduate
-                size={40}
-              />
+        <button
+          className="top-add-btn"
+          onClick={() => setShowForm(!showForm)}
+        >
+          {showForm ? <FaTimes /> : <FaPlus />}
 
-              <div>
+          {showForm
+            ? "Close"
+            : "Add Student"}
+        </button>
 
-                <h4>
-                  Total Students
-                </h4>
+      </div>
 
-                <h1>
-                  {students.length}
-                </h1>
+      {/* =================================
+          ERROR
+      ================================= */}
+
+      {error && (
+        <div className="student-error">
+          {error}
+        </div>
+      )}
+
+      {/* =================================
+          ADD STUDENT FORM
+      ================================= */}
+
+      {showForm && (
+        <div className="student-form-card">
+
+          <div className="card-title">
+            <FaPlus />
+
+            <h2>Add New Student</h2>
+          </div>
+
+          <form onSubmit={handleAddStudent}>
+
+            <div className="form-row">
+
+              {/* NAME */}
+
+              <div className="form-group">
+
+                <label>
+                  Student Name
+                </label>
+
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Enter student name"
+                  value={formData.name}
+                  onChange={handleChange}
+                />
+
+              </div>
+
+              {/* ROLL NUMBER */}
+
+              <div className="form-group">
+
+                <label>
+                  Roll Number
+                </label>
+
+                <input
+                  type="text"
+                  name="rollNo"
+                  placeholder="Example: 22A01"
+                  value={formData.rollNo}
+                  onChange={handleChange}
+                />
+
+              </div>
+
+              {/* EMAIL */}
+
+              <div className="form-group">
+
+                <label>
+                  Email
+                </label>
+
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="student@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+
+              </div>
+
+              {/* BRANCH */}
+
+              <div className="form-group">
+
+                <label>
+                  Branch
+                </label>
+
+                <div className="select-wrapper">
+
+                  <select
+                    name="branch"
+                    value={formData.branch}
+                    onChange={handleChange}
+                  >
+
+                    <option value="CSE">
+                      CSE
+                    </option>
+
+                    <option value="ECE">
+                      ECE
+                    </option>
+
+                    <option value="EEE">
+                      EEE
+                    </option>
+
+                    <option value="MECH">
+                      MECH
+                    </option>
+
+                    <option value="CIVIL">
+                      CIVIL
+                    </option>
+
+                    <option value="AI&DS">
+                      AI & DS
+                    </option>
+
+                  </select>
+
+                  <FaChevronDown />
+
+                </div>
+
+              </div>
+
+              {/* SECTION */}
+
+              <div className="form-group">
+
+                <label>
+                  Section
+                </label>
+
+                <div className="select-wrapper">
+
+                  <select
+                    name="section"
+                    value={formData.section}
+                    onChange={handleChange}
+                  >
+
+                    <option value="Windows">
+                      Windows
+                    </option>
+
+                    <option value="Ubuntu">
+                      Ubuntu
+                    </option>
+
+                  </select>
+
+                  <FaChevronDown />
+
+                </div>
+
+              </div>
+
+              {/* SEMESTER */}
+
+              <div className="form-group">
+
+                <label>
+                  Semester
+                </label>
+
+                <div className="select-wrapper">
+
+                  <select
+                    name="semester"
+                    value={formData.semester}
+                    onChange={handleChange}
+                  >
+
+                    <option value="1">
+                      1st Semester
+                    </option>
+
+                    <option value="2">
+                      2nd Semester
+                    </option>
+
+                    <option value="3">
+                      3rd Semester
+                    </option>
+
+                    <option value="4">
+                      4th Semester
+                    </option>
+
+                    <option value="5">
+                      5th Semester
+                    </option>
+
+                    <option value="6">
+                      6th Semester
+                    </option>
+
+                    <option value="7">
+                      7th Semester
+                    </option>
+
+                    <option value="8">
+                      8th Semester
+                    </option>
+
+                  </select>
+
+                  <FaChevronDown />
+
+                </div>
 
               </div>
 
             </div>
 
-          </div>
-
-          {/* Search */}
-
-          <div className="search-card">
-
-            <FaSearch />
-
-            <input
-              type="text"
-              placeholder="Search Student..."
-              value={search}
-              onChange={(e)=>
-                setSearch(
-                  e.target.value
-                )
-              }
-            />
-
-          </div>
-
-          {/* Form */}
-
-          <div className="student-form-card">
-
-            <h3>
-              {
-                editId
-                ? "Update Student"
-                : "Add Student"
-              }
-            </h3>
-
-            <div className="form-grid">
-
-              <input
-                placeholder="Full Name"
-                value={form.name}
-                onChange={(e)=>
-                  setForm({
-                    ...form,
-                    name:e.target.value
-                  })
-                }
-              />
-
-              <input
-                placeholder="Email"
-                value={form.email}
-                onChange={(e)=>
-                  setForm({
-                    ...form,
-                    email:e.target.value
-                  })
-                }
-              />
-
-              <input
-                placeholder="Roll Number"
-                value={form.rollNumber}
-                onChange={(e)=>
-                  setForm({
-                    ...form,
-                    rollNumber:e.target.value
-                  })
-                }
-              />
-
-              <input
-                placeholder="Course"
-                value={form.course}
-                onChange={(e)=>
-                  setForm({
-                    ...form,
-                    course:e.target.value
-                  })
-                }
-              />
-
-              <input
-                placeholder="Semester"
-                value={form.semester}
-                onChange={(e)=>
-                  setForm({
-                    ...form,
-                    semester:e.target.value
-                  })
-                }
-              />
-              <input
-  placeholder="Course"
-  value={form.course}
-  onChange={(e) =>
-    setForm({
-      ...form,
-      course: e.target.value
-    })
-  }
-/>
-
-<input
-  placeholder="Semester"
-  value={form.semester}
-  onChange={(e) =>
-    setForm({
-      ...form,
-      semester: e.target.value
-    })
-  }
-/>
-
-<select
-  value={form.className}
-  onChange={(e) =>
-    setForm({
-      ...form,
-      className: e.target.value
-    })
-  }
->
-
-  <option value="">
-    Select Class
-  </option>
-
-  <option value="Class 1">
-    Class 1
-  </option>
-
-  <option value="Class 2">
-    Class 2
-  </option>
-
-  <option value="Class 3">
-    Class 3
-  </option>
-
-  <option value="Class 4">
-    Class 4
-  </option>
-
-  <option value="Class 5">
-    Class 5
-  </option>
-
-  <option value="Class 6">
-    Class 6
-  </option>
-
-  <option value="Class 7">
-    Class 7
-  </option>
-
-  <option value="Class 8">
-    Class 8
-  </option>
-
-  <option value="Class 9">
-    Class 9
-  </option>
-
-  <option value="Class 10">
-    Class 10
-  </option>
-
-</select>
-<select
-  value={form.className}
-  onChange={(e)=>
-    setForm({
-      ...form,
-      className:e.target.value
-    })
-  }
->
-  <option value="">
-    Select Class
-  </option>
-
-  <option value="Class 1">Class 1</option>
-  <option value="Class 2">Class 2</option>
-  <option value="Class 3">Class 3</option>
-  <option value="Class 4">Class 4</option>
-  <option value="Class 5">Class 5</option>
-  <option value="Class 6">Class 6</option>
-  <option value="Class 7">Class 7</option>
-  <option value="Class 8">Class 8</option>
-  <option value="Class 9">Class 9</option>
-  <option value="Class 10">Class 10</option>
-</select>
-
-<button onClick={saveStudent}>
-
-  {editId
-    ? "Update Student"
-    : "Add Student"}
-
-</button>
-
-            </div>
-
             <button
-              className="save-btn"
-              onClick={saveStudent}
+              type="submit"
+              className="add-student-btn"
+              disabled={saving}
             >
-              {
-                editId
-                ? "Update Student"
-                : "Add Student"
-              }
+
+              <FaPlus />
+
+              {saving
+                ? "Saving..."
+                : "Add Student"}
+
             </button>
 
-          </div>
+          </form>
 
-          {/* Table */}
+        </div>
+      )}
 
-          <div className="table-card">
+      {/* =================================
+          STATISTICS
+      ================================= */}
 
-            <h3>
-              Student Records
-            </h3>
+      <div className="student-stat-card">
 
-            <table className="custom-table">
+        <div className="stat-icon">
+          <FaUsers />
+        </div>
 
-              <thead>
+        <div>
 
-                <tr>
+          <span>
+            Total Students
+          </span>
 
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Roll No</th>
-                  <th>Course</th>
-                  <th>Semester</th>
-                  <th>Action</th>
+          <strong>
+            {students.length}
+          </strong>
 
-                </tr>
-
-              </thead>
-
-              <tbody>
-
-                {students
-
-                  .filter((student)=>
-
-                    student.name
-                    .toLowerCase()
-                    .includes(
-                      search.toLowerCase()
-                    )
-
-                  )
-
-                  .map((student)=>(
-
-                    <tr
-                      key={student._id}
-                    >
-
-                      <td>
-                        {student.name}
-                      </td>
-
-                      <td>
-                        {student.email}
-                      </td>
-
-                      <td>
-                        {student.rollNumber}
-                      </td>
-
-                      <td>
-                        {student.course}
-                      </td>
-
-                      <td>
-                        {student.semester}
-                      </td>
-
-                      <td>
-
-                        <button
-                          className="edit-btn"
-                          onClick={()=>{
-
-                            setEditId(
-                              student._id
-                            );
-
-                            setForm({
-
-                              name:
-                              student.name,
-
-                              email:
-                              student.email,
-
-                              rollNumber:
-                              student.rollNumber,
-
-                              course:
-                              student.course,
-
-                              semester:
-                              student.semester,
-                               className: student.className || ""
-
-                            });
-
-                          }}
-                        >
-
-                          <FaEdit />
-
-                        </button>
-
-                        <button
-                          className="delete-btn"
-                          onClick={()=>
-                            removeStudent(
-                              student._id
-                            )
-                          }
-                        >
-
-                          <FaTrash />
-
-                        </button>
-
-                      </td>
-
-                    </tr>
-
-                ))}
-
-              </tbody>
-
-            </table>
-
-          </div>
+          <small>
+            Permanently stored
+          </small>
 
         </div>
 
       </div>
 
-    </>
+      {/* =================================
+          STUDENT RECORDS
+      ================================= */}
 
+      <div className="records-card">
+
+        <div className="records-header">
+
+          <div className="records-title">
+
+            <FaUsers />
+
+            <h2>
+              Student Records
+            </h2>
+
+          </div>
+
+          <div className="search-box">
+
+            <FaSearch />
+
+            <input
+              type="text"
+              placeholder="Search students..."
+              value={search}
+              onChange={(e) =>
+                setSearch(e.target.value)
+              }
+            />
+
+          </div>
+
+        </div>
+
+        {/* =================================
+            TABLE
+        ================================= */}
+
+        <div className="table-container">
+
+          <table>
+
+            <thead>
+
+              <tr>
+
+                <th>No.</th>
+
+                <th>Student</th>
+
+                <th>Roll No.</th>
+
+                <th>Email</th>
+
+                <th>Branch</th>
+
+                <th>Section</th>
+
+                <th>Semester</th>
+
+                <th>Action</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {loading ? (
+
+                <tr>
+                  <td
+                    colSpan="8"
+                    className="no-data"
+                  >
+                    Loading students...
+                  </td>
+                </tr>
+
+              ) : filteredStudents.length === 0 ? (
+
+                <tr>
+                  <td
+                    colSpan="8"
+                    className="no-data"
+                  >
+                    No students found.
+                  </td>
+                </tr>
+
+              ) : (
+
+                filteredStudents.map(
+                  (student, index) => (
+
+                    <tr key={student._id}>
+
+                      {/* NUMBER */}
+
+                      <td>
+
+                        <span className="student-number">
+                          {index + 1}
+                        </span>
+
+                      </td>
+
+                      {/* NAME */}
+
+                      <td>
+
+                        <div className="student-info">
+
+                          <div className="student-avatar">
+
+                            {student.name
+                              ?.charAt(0)
+                              ?.toUpperCase()}
+
+                          </div>
+
+                          <strong>
+                            {student.name}
+                          </strong>
+
+                        </div>
+
+                      </td>
+
+                      {/* ROLL */}
+
+                      <td>
+                        {student.rollNo}
+                      </td>
+
+                      {/* EMAIL */}
+
+                      <td>
+                        {student.email}
+                      </td>
+
+                      {/* BRANCH */}
+
+                      <td>
+
+                        <span className="branch-badge">
+                          {student.branch}
+                        </span>
+
+                      </td>
+
+                      {/* SECTION */}
+
+                      <td>
+
+                        <span
+                          className={`section-badge ${
+                            student.section ===
+                            "Ubuntu"
+                              ? "ubuntu"
+                              : "windows"
+                          }`}
+                        >
+                          {student.section}
+                        </span>
+
+                      </td>
+
+                      {/* SEMESTER */}
+
+                      <td>
+
+                        <span className="semester-badge">
+                          Sem {student.semester}
+                        </span>
+
+                      </td>
+
+                      {/* DELETE */}
+
+                      <td>
+
+                        <div className="action-buttons">
+
+                          <button
+                            className="delete-btn"
+                            onClick={() =>
+                              handleDelete(
+                                student._id
+                              )
+                            }
+                            title="Delete Student"
+                          >
+                            <FaTrash />
+                          </button>
+
+                        </div>
+
+                      </td>
+
+                    </tr>
+
+                  )
+                )
+
+              )}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div className="records-footer">
+
+          Showing{" "}
+          <strong>
+            {filteredStudents.length}
+          </strong>{" "}
+          of{" "}
+          <strong>
+            {students.length}
+          </strong>{" "}
+          students
+
+        </div>
+
+      </div>
+
+    </div>
   );
-
 }
 
 export default Students;

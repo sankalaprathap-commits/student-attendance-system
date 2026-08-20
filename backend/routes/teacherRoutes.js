@@ -1,23 +1,18 @@
-const express = require("express");
+import express from "express";
+import {
+  addTeacher,
+  getTeachers,
+  getTeacherById,
+  updateTeacher,
+  deleteTeacher,
+} from "../controllers/teacherController.js";
 
 const router = express.Router();
 
-const {
- addTeacher,
- getTeachers,
- getTeacherById,
- updateTeacher,
- deleteTeacher
-} = require("../controllers/teacherController");
-
 router.post("/", addTeacher);
-
 router.get("/", getTeachers);
-
 router.get("/:id", getTeacherById);
-
 router.put("/:id", updateTeacher);
-
 router.delete("/:id", deleteTeacher);
 
-module.exports = router;
+export default router;
